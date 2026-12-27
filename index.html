@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050916" />
+    <meta
+      name="description"
+      content="Snake Clash — a 3D arcade arena game. Eat, grow, outsmart cunning AI rivals, climb the Tower of Trials and unlock legendary skins."
+    />
+    <title>Snake Clash — 3D Arena</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060b1c'/%3E%3Cpath d='M14 44c0-9 8-10 17-10s17-1 17-10-8-12-17-12-15 5-15 11' fill='none' stroke='%2338f5e2' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='25' r='3.5' fill='%23ffd166'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- ================= SVG ICON SPRITE ================= -->
+    <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.9 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.7 9.5l6.4-.9L12 2.8z" /></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8" /><path d="M5.2 9.8V20h13.6V9.8" /><path d="M10 20v-5.5h4V20" /></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0V4z" /><path d="M7.5 6H4v2a3.2 3.2 0 0 0 3.5 3.1M16.5 6H20v2a3.2 3.2 0 0 1-3.5 3.1" /></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2.6l9.4 4.9L12 12.4 2.6 7.5 12 2.6z" /><path d="M2.6 12.2L12 17.1l9.4-4.9" /><path d="M2.6 16.8L12 21.7l9.4-4.9" /></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 2.8l1.8 4.7 4.7 1.8-4.7 1.8L11 15.8l-1.8-4.7-4.7-1.8 4.7-1.8L11 2.8z" /><path d="M18.6 14.6l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2z" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" /><path d="M12 11v5.5" /><path d="M12 7.5v.4" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.6L19.2 12 7.5 19.4V4.6z" /></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15.5" /><path d="M13.5 6l6 6-6 6" /></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H4.5" /><path d="M10.5 6l-6 6 6 6" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.3" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /><path d="M12 14.5v2.5" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5L9.3 17.2 4 12" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 6.8V12l3.3 2" /></symbol>
+      <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2.8a8.2 8.2 0 0 0-8.2 8.2c0 2.9 1.5 5 4 6.1v3.1h8.4v-3.1c2.5-1.1 4-3.2 4-6.1A8.2 8.2 0 0 0 12 2.8z" /><circle cx="8.8" cy="11.5" r="1.7" /><circle cx="15.2" cy="11.5" r="1.7" /><path d="M10.6 17.5v2.7M13.4 17.5v2.7" /></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3" /><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0" /><circle cx="17.3" cy="9.2" r="2.7" /><path d="M16.5 14.7a5.2 5.2 0 0 1 4.8 5.3" /></symbol>
+      <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.2" y="8" width="17.6" height="4.2" rx="1" /><path d="M5 12.2v7.8h14v-7.8M12 8v12" /><path d="M12 8C12 5.2 10.3 3.2 8 3.2 5.6 3.2 5.6 8 12 8zM12 8c0-2.8 1.7-4.8 4-4.8 2.4 0 2.4 4.8-4 4.8z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" /><rect x="14" y="4.5" width="4" height="15" rx="1" /></symbol>
+      <symbol id="i-volume-on" viewBox="0 0 24 24"><polygon points="11 5 6.5 8.7 3 8.7 3 15.3 6.5 15.3 11 19 11 5" /><path d="M15.2 8.5a5 5 0 0 1 0 7M18 6a8.6 8.6 0 0 1 0 12" /></symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24"><polygon points="11 5 6.5 8.7 3 8.7 3 15.3 6.5 15.3 11 19 11 5" /><path d="M16 9l5 6M21 9l-5 6" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3.5 4.2v5.3h5.3" /></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 13.5h7L10 22l9-11.5h-7L13 2z" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.6S4.2 16 4.2 10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.8 2.8c0 5.8-7.8 10.4-7.8 10.4z" /></symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3.5 18.5L2.5 7.5l5.3 4.4L12 4.5l4.2 7.4 5.3-4.4-1 11H3.5z" /><path d="M4 21h16" /></symbol>
+      <symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></symbol>
+      <symbol id="i-orb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" /><circle cx="12" cy="12" r="3.1" /><path d="M12 1.5v1.8M12 20.7v1.8M1.5 12h1.8M20.7 12h1.8" /></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5.4" /><path d="M12 8.2v7.6M10 10.2h2.7a1.5 1.5 0 0 1 0 3H10.6m0 0h2.6" /></symbol>
+      <symbol id="i-chevrons" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7M12 5l7 7-7 7" /></symbol>
+      <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.8 6.4l-1 3.2a2.3 2.3 0 0 1-4 1L15 17H9l-1.8 1.6a2.3 2.3 0 0 1-4-1l-1-3.2A5 5 0 0 1 7 8z" /><path d="M8 11v4M6 13h4M15.5 11.5h.1M18 14h.1" /></symbol>
+    </svg>
+
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Snake Clash 3D arena"></canvas>
+      <div id="canvas-vignette" aria-hidden="true"></div>
+
+      <!-- ================= TOP BAR ================= -->
+      <header id="topbar" class="topbar hidden">
+        <button class="brand" type="button" data-nav="menu" aria-label="Snake Clash home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+              <defs>
+                <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#5ffbf1" />
+                  <stop offset="1" stop-color="#b7ff5c" />
+                </linearGradient>
+              </defs>
+              <path d="M9 30c0-5.4 5-6.6 11-6.6s11-1.1 11-6.4-5.2-7.4-11-7.4-10 3.1-10 7.4" fill="none" stroke="url(#brandGrad)" stroke-width="5" stroke-linecap="round" />
+              <circle cx="12.5" cy="17" r="2.2" fill="#06131c" />
+            </svg>
+          </span>
+          <span class="brand-text">SNAKE<em>CLASH</em></span>
+        </button>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-btn" type="button" data-nav="menu"><svg class="ic"><use href="#i-home" /></svg><span>Home</span></button>
+          <button class="nav-btn" type="button" data-nav="campaign"><svg class="ic"><use href="#i-trophy" /></svg><span>Campaign</span></button>
+          <button class="nav-btn" type="button" data-nav="tower"><svg class="ic"><use href="#i-layers" /></svg><span>Tower</span></button>
+          <button class="nav-btn" type="button" data-nav="skins"><svg class="ic"><use href="#i-sparkles" /></svg><span>Skins</span></button>
+        </nav>
+        <div class="topbar-right">
+          <div class="chip best-chip" title="Best score">
+            <svg class="ic"><use href="#i-star" /></svg>
+            <span class="chip-label">Best</span>
+            <b id="top-best">0</b>
+          </div>
+          <button id="sound-toggle" class="icon-btn" type="button" aria-label="Toggle sound" title="Toggle sound">
+            <svg class="ic"><use id="sound-icon" href="#i-volume-on" /></svg>
+          </button>
+          <div class="chip coin-chip" title="Coins">
+            <span class="coin-dot"></span>
+            <b id="top-coins">0</b>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= SCREENS ================= -->
+      <main id="screens">
+        <!-- MENU -->
+        <section id="screen-menu" class="screen screen-menu active" aria-label="Main menu">
+          <div class="menu-hero">
+            <div class="eyebrow"><span class="pulse-dot"></span> 3D ARCADE ARENA</div>
+            <h1 class="hero-title" aria-label="Snake Clash">
+              <span class="title-snake">SNAKE</span>
+              <span class="title-clash">CLASH</span>
+            </h1>
+            <p class="hero-tagline">Eat. Grow. Outsmart. <span>Rule the arena.</span></p>
+            <p class="hero-desc">
+              Slink through a glowing 3D arena, outmaneuver cunning AI rivals and battle your way from rookie to legend.
+            </p>
+
+            <div class="hero-cta">
+              <button id="btn-continue" class="btn btn-primary btn-xl" type="button">
+                <span class="btn-icon"><svg class="ic"><use href="#i-play" /></svg></span>
+                <span class="btn-text"><b id="continue-label">Continue Adventure</b><small id="continue-sub">Chapter 1 · Stage 1</small></span>
+                <svg class="ic btn-arrow"><use href="#i-arrow-right" /></svg>
+              </button>
+              <button id="btn-tower-quick" class="btn btn-ghost btn-xl" type="button">
+                <span class="btn-icon"><svg class="ic"><use href="#i-layers" /></svg></span>
+                <span class="btn-text"><b id="tower-quick-label">Climb the Tower</b><small id="tower-quick-sub">Floor 1 · Stage 1</small></span>
+                <svg class="ic btn-arrow"><use href="#i-arrow-right" /></svg>
+              </button>
+            </div>
+
+            <div class="hero-links">
+              <button class="btn btn-soft" type="button" data-nav="campaign"><svg class="ic"><use href="#i-trophy" /></svg> Campaign</button>
+              <button class="btn btn-soft" type="button" data-nav="tower"><svg class="ic"><use href="#i-layers" /></svg> Tower Floors</button>
+              <button class="btn btn-soft" type="button" data-nav="skins"><svg class="ic"><use href="#i-sparkles" /></svg> Skins</button>
+              <button class="btn btn-soft" id="btn-howto" type="button"><svg class="ic"><use href="#i-info" /></svg> How to Play</button>
+            </div>
+
+            <div class="menu-stats">
+              <div class="mstat">
+                <span class="mstat-label">Campaign</span>
+                <b id="menu-campaign-stat">0 / 12 stages</b>
+                <div class="mini-bar"><i id="menu-campaign-bar"></i></div>
+              </div>
+              <div class="mstat">
+                <span class="mstat-label">Tower of Trials</span>
+                <b id="menu-tower-stat">Floor 1 / 4</b>
+                <div class="mini-bar"><i id="menu-tower-bar"></i></div>
+              </div>
+              <div class="mstat">
+                <span class="mstat-label">Best Score</span>
+                <b id="menu-best">0</b>
+                <div class="mstat-sub" id="menu-best-sub">Your legend starts here</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-corner">
+            <div class="live-pill"><span class="live-dot"></span> Live 3D arena</div>
+            <button class="menu-skin-card" type="button" data-nav="skins" aria-label="Change snake skin">
+              <div class="menu-skin-preview" id="menu-skin-preview"></div>
+              <div class="menu-skin-text">
+                <small>YOUR SNAKE</small>
+                <b id="menu-skin-name">Emerald</b>
+                <span>Tap to customize</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="menu-feature-row" aria-hidden="true">
+            <span><i></i> 7 objective types</span>
+            <span><i></i> Smart AI rivals</span>
+            <span><i></i> 4 tower floors</span>
+            <span><i></i> 9 unlockable skins</span>
+          </div>
+        </section>
+
+        <!-- CAMPAIGN -->
+        <section id="screen-campaign" class="screen page-screen" aria-label="Campaign levels">
+          <div class="page-inner">
+            <div class="page-head">
+              <div class="page-head-text">
+                <button class="back-link" type="button" data-nav="menu"><svg class="ic"><use href="#i-arrow-left" /></svg> Back to menu</button>
+                <span class="page-kicker">STORY MODE</span>
+                <h2>Campaign</h2>
+                <p>Twelve handcrafted stages across four realms. Every level adds new rivals, smarter AI and fresh objectives — replay any cleared stage to chase three stars.</p>
+              </div>
+              <div class="page-progress-card" id="campaign-summary"></div>
+            </div>
+            <div id="campaign-chapters" class="chapters"></div>
+          </div>
+        </section>
+
+        <!-- TOWER -->
+        <section id="screen-tower" class="screen page-screen" aria-label="Tower of Trials">
+          <div class="page-inner">
+            <div class="page-head">
+              <div class="page-head-text">
+                <button class="back-link" type="button" data-nav="menu"><svg class="ic"><use href="#i-arrow-left" /></svg> Back to menu</button>
+                <span class="page-kicker">ENDLESS ASCENT</span>
+                <h2>Tower of Trials</h2>
+                <p>Four floors, three trials each. Clear every stage on a floor to unlock the next floor and earn a big coin bonus. Rivals hit harder and think faster the higher you climb.</p>
+              </div>
+              <div class="page-progress-card" id="tower-summary"></div>
+            </div>
+            <div id="tower-floors" class="tower-stack"></div>
+          </div>
+        </section>
+
+        <!-- SKINS -->
+        <section id="screen-skins" class="screen page-screen" aria-label="Snake skins">
+          <div class="page-inner">
+            <div class="page-head">
+              <div class="page-head-text">
+                <button class="back-link" type="button" data-nav="menu"><svg class="ic"><use href="#i-arrow-left" /></svg> Back to menu</button>
+                <span class="page-kicker">SNAKE SHOP</span>
+                <h2>Snake Skins</h2>
+                <p>Earn coins by clearing stages and floors, then spend them on a fresh look. Skins are purely cosmetic — pick whichever legend you want to slither as.</p>
+              </div>
+              <div class="page-progress-card skin-wallet" id="skin-wallet"></div>
+            </div>
+            <div id="skin-grid" class="skin-grid"></div>
+          </div>
+        </section>
+
+        <!-- GAME HUD -->
+        <section id="screen-game" class="screen screen-game" aria-label="Gameplay HUD">
+          <div class="hud">
+            <div class="hud-left">
+              <div class="hud-objective glass">
+                <div class="obj-head">
+                  <div class="obj-icon" id="hud-obj-icon"><svg class="ic"><use href="#i-trending-up" /></svg></div>
+                  <div class="obj-titles">
+                    <span class="obj-kicker" id="hud-location">CHAPTER 1 · STAGE 1</span>
+                    <h3 id="hud-level-name">First Bite</h3>
+                  </div>
+                </div>
+                <div class="obj-text" id="hud-objective-text">Grow to length 12</div>
+                <div class="progress-track"><i id="hud-progress-bar"></i></div>
+                <div class="obj-progress-row">
+                  <span id="hud-progress-text">4 / 12</span>
+                  <span id="hud-par-text">3★ par 26s</span>
+                </div>
+              </div>
+
+              <div class="hud-board glass">
+                <div class="board-title"><svg class="ic"><use href="#i-trophy" /></svg> Leaderboard</div>
+                <ol id="hud-leaderboard"></ol>
+              </div>
+            </div>
+
+            <div class="hud-top-center">
+              <div class="hud-pill glass" id="hud-timer-pill">
+                <svg class="ic"><use href="#i-clock" /></svg>
+                <div><small id="hud-timer-label">TIME</small><b id="hud-timer-value">0:00</b></div>
+              </div>
+              <div class="hud-pill glass" id="hud-score-pill">
+                <svg class="ic"><use href="#i-star" /></svg>
+                <div><small>SCORE</small><b id="hud-score">0</b></div>
+              </div>
+              <div class="hud-pill glass" id="hud-kills-pill">
+                <svg class="ic"><use href="#i-skull" /></svg>
+                <div><small>KILLS</small><b id="hud-kills">0</b></div>
+              </div>
+            </div>
+
+            <div class="hud-top-right">
+              <button id="btn-pause" class="hud-icon-btn glass" type="button" aria-label="Pause game" title="Pause (Esc)">
+                <svg class="ic"><use href="#i-pause" /></svg>
+              </button>
+            </div>
+
+            <div id="game-feed" class="game-feed" aria-live="polite"></div>
+
+            <div id="edge-warning" class="edge-warning hidden">
+              <svg class="ic"><use href="#i-zap" /></svg> TURN BACK — ENERGY WALL!
+            </div>
+
+            <div class="hud-bottom">
+              <div class="hud-mini-wrap glass">
+                <canvas id="minimap" width="168" height="168"></canvas>
+                <span class="mini-label">ARENA MAP</span>
+              </div>
+
+              <div class="hud-boost glass" id="hud-boost">
+                <div class="boost-head">
+                  <span class="boost-title"><svg class="ic"><use href="#i-zap" /></svg> BOOST</span>
+                  <small id="hud-boost-hint">Hold Click / Space</small>
+                </div>
+                <div class="boost-track"><i id="hud-boost-bar"></i></div>
+                <div class="boost-stats">
+                  <span id="hud-length">Length 4</span>
+                  <span id="hud-speed-state">Cruising</span>
+                </div>
+              </div>
+
+              <div class="hud-hint glass">
+                <span><kbd>Mouse</kbd> / <kbd>WASD</kbd> steer</span>
+                <span><kbd>Click</kbd> / <kbd>Space</kbd> boost</span>
+                <span><kbd>Esc</kbd> pause</span>
+              </div>
+            </div>
+
+            <div id="joystick" class="joystick hidden" aria-hidden="true">
+              <div class="joystick-base"></div>
+              <div class="joystick-knob" id="joystick-knob"></div>
+            </div>
+
+            <button id="btn-touch-boost" class="touch-boost" type="button" aria-label="Hold to boost">
+              <svg class="ic"><use href="#i-zap" /></svg>
+              <span>BOOST</span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================= OVERLAYS ================= -->
+      <div id="countdown-layer" class="countdown-layer hidden" aria-live="polite">
+        <div class="countdown-info">
+          <span class="countdown-kicker" id="countdown-location">CHAPTER 1 · STAGE 1</span>
+          <h2 id="countdown-name">First Bite</h2>
+          <div class="countdown-obj"><svg class="ic" id="countdown-obj-icon"><use href="#i-trending-up" /></svg><span id="countdown-obj-text">Grow to length 12</span></div>
+          <div class="countdown-rivals" id="countdown-rivals"></div>
+        </div>
+        <div class="countdown-number" id="countdown-number">3</div>
+      </div>
+
+      <div id="overlay-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Game paused">
+        <div class="modal-card pause-card">
+          <div class="modal-icon"><svg class="ic"><use href="#i-pause" /></svg></div>
+          <span class="modal-kicker">TAKE A BREATH</span>
+          <h2>Paused</h2>
+          <p id="pause-objective-text">Your arena is waiting.</p>
+          <div class="pause-actions">
+            <button class="btn btn-primary btn-lg" type="button" data-pause-action="resume"><svg class="ic"><use href="#i-play" /></svg> Resume</button>
+            <button class="btn btn-ghost" type="button" data-pause-action="restart"><svg class="ic"><use href="#i-retry" /></svg> Restart Stage</button>
+            <button class="btn btn-ghost" type="button" data-pause-action="quit"><svg class="ic"><use href="#i-arrow-left" /></svg> Quit to Stage Select</button>
+          </div>
+          <div class="pause-tips">
+            <span><kbd>Mouse</kbd> / <kbd>WASD</kbd> to steer</span>
+            <span><kbd>Space</kbd> or <kbd>Click</kbd> to boost</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="overlay-result" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Stage result"></div>
+      <div id="overlay-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="How to play"></div>
+
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+    </div>
+
+    <noscript>
+      <div class="noscript">Snake Clash needs JavaScript enabled to run its 3D arena.</div>
+    </noscript>
+
+    <!-- Shown by the classic script below when the ES modules could not boot (e.g. opened via file://). -->
+    <div id="boot-help" class="boot-help hidden" role="alert">
+      <div class="boot-help-card">
+        <div class="boot-help-icon">!</div>
+        <span class="boot-help-kicker">STARTUP BLOCKED</span>
+        <h2>The game could not start</h2>
+        <p id="boot-help-msg"></p>
+        <div class="boot-help-steps" id="boot-help-steps"></div>
+      </div>
+    </div>
+    <script>
+      // Classic script on purpose: it still runs when ES modules are blocked
+      // (opening index.html directly via file:// blocks module scripts).
+      (function () {
+        var shown = false;
+        var started = Date.now();
+        var timer = setInterval(function () {
+          if (window.__scBooted) {
+            clearInterval(timer);
+            var ok = document.getElementById('boot-help');
+            if (ok) ok.classList.add('hidden');
+            return;
+          }
+          if (Date.now() - started < 2200 || shown) return;
+          shown = true;
+          var isFile = location.protocol === 'file:';
+          var msg = document.getElementById('boot-help-msg');
+          var steps = document.getElementById('boot-help-steps');
+          if (isFile) {
+            msg.textContent = 'You opened index.html straight from the folder. Browsers block JavaScript modules on file:// links, so the menu appears but none of the buttons can respond.';
+            steps.innerHTML =
+              '<div class="boot-step"><b>1</b><span>Double-click <code>Start Snake Clash.bat</code> in the game folder. It starts a tiny local server and opens the game in your browser.</span></div>' +
+              '<div class="boot-step"><b>2</b><span>Or, in a terminal inside the folder, run <code>python -m http.server 8000</code> and open <code>http://localhost:8000</code>.</span></div>';
+          } else {
+            msg.textContent = 'The game modules did not finish loading. Make sure the whole folder is being served and then reload the page.';
+            steps.innerHTML =
+              '<div class="boot-step"><b>1</b><span>Serve this folder over HTTP, for example <code>python -m http.server 8000</code>, or use <code>Start Snake Clash.bat</code>.</span></div>' +
+              '<div class="boot-step"><b>2</b><span>Open <code>http://localhost:8000</code> and refresh with <code>Ctrl+F5</code>.</span></div>';
+          }
+          var el = document.getElementById('boot-help');
+          if (el) el.classList.remove('hidden');
+        }, 200);
+      })();
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
